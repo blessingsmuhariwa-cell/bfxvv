@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For Mrs M 💍</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --heart-pink: #ff00cc; 
+            --soul-blue: #00d4ff;
+            --glass-bg: rgba(20, 20, 20, 0.6); 
+        }
+        
+        body, html { 
+            margin: 0; padding: 0; background: #000; color: white; 
+            font-family: 'Montserrat', sans-serif; scroll-behavior: smooth; 
+            height: 100vh; overflow-x: hidden; -webkit-overflow-scrolling: touch;
+        }
+
+        /* --- LYRICS DISPLAY --- */
+        #lyrics-container {
+            position: fixed; top: 0; left: 0; width: 100%;
+            height: 160px; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 1000;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.9) 20%, transparent);
+            pointer-events: none;
+        }
+        .lyric-line {
+            font-size: 0.8rem; font-weight: 500; letter-spacing: 0.5px;
+            color: rgba(255, 255, 255, 0.3); transition: transform 0.3s ease, opacity 0.3s ease, color 0.3s;
+            margin: 3px 0; text-align: center;
+        }
+        .lyric-line.active {
+            color: #fff; font-size: 1.1rem; opacity: 1; font-weight: 700;
+            text-shadow: 0 0 15px var(--heart-pink); transform: scale(1.05);
+        }
+
+        /* --- BACKGROUND --- */
+        .fixed-bg { position: fixed; inset: 0; z-index: -2; background: #050505; }
+        .ambient-glow {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 120vw; height: 120vh; z-index: -1; opacity: 0.6;
+            background: radial-gradient(circle at center, rgba(80, 0, 80, 0.3) 0%, #000 70%);
+            animation: pulseGlow 8s infinite alternate;
+        }
+        @keyframes pulseGlow { 0% { opacity: 0.4; } 100% { opacity: 0.7; } }
+
+        /* --- CONTENT CARDS --- */
+        #main-content { display: none; padding-top: 160px; /* Space for lyrics */ }
+        .section { 
+            min-height: 80vh; display: flex; flex-direction: column; 
+            justify-content: center; align-items: center; 
+            padding: 20px; box-sizing: border-box; 
+        }
+        
+        .glass-card { 
+            background: var(--glass-bg); 
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            padding: 40px 30px; border-radius: 20px; 
+            max-width: 450px; width: 90%; text-align: center; 
+            opacity: 0; transform: translateY(30px);
+            transition: all 1s ease-out;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+        .section.visible .glass-card { opacity: 1; transform: translateY(0); }
+
+        /* --- TEXT STYLES --- */
+        .highlight { color: var(--heart-pink); font-weight: 600; text-shadow: 0 0 10px rgba(255,0,204,0.4); }
+        .script-title { font-family: 'Pinyon Script', cursive; font-size: 3rem; color: var(--heart-pink); margin-bottom: 10px; line-height: 1.2; }
+        .body-text { font-size: 1rem; line-height: 1.6; color: rgba(255,255,255,0.9); margin-bottom: 20px; }
+        #timer { color: var(--soul-blue); font-weight: bold; font-size: 1.2rem; margin: 15px 0; letter-spacing: 1px; }
+
+        /* --- UNLOCK SCREEN --- */
+        #unlock-screen { position: fixed; inset: 0; background: #000; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 9999; cursor: pointer; }
+        .envelope-container { 
+            width: 120px; height: 80px; background: #1a1a1a; 
+            border-radius: 0 0 10px 10px; position: relative; 
+            display: flex; justify-content: center; align-items: center;
+            border: 1px solid #333;
+            box-shadow: 0 0 50px rgba(255, 0, 204, 0.2);
+        }
+        /* Flap */
+        .envelope-container::before { 
+            content: ""; position: absolute; top: -40px; left: 0; 
+            border-bottom: 40px solid #222; 
+            border-left: 60px solid transparent; 
+            border-right: 60px solid transparent; 
+        }
+        
+        .glowing-x {
+            font-size: 24px; color: white; font-weight: bold;
+            text-shadow: 0 0 15px var(--heart-pink), 0 0 30px var(--heart-pink);
+            animation: breathe 2s infinite ease-in-out; z-index: 10;
+        }
+
+        @keyframes breathe {
+            0% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.2); opacity: 1; text-shadow: 0 0 25px var(--heart-pink); }
+            100% { transform: scale(1); opacity: 0.8; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="audio-player" preload="auto"><source src="song.mp3" type="audio/mpeg"></audio>
+
+    <div id="unlock-screen" onclick="startExperience()">
+        <div class="envelope-container">
+            <div class="glowing-x">X♡</div>
+        </div>
+        <p style="margin-top:50px; font-size:0.7rem; letter-spacing:3px; color:rgba(255,255,255,0.6);">TAP TO OPEN</p>
+    </div>
+
+    <div id="lyrics-container">
+        <div id="line-1" class="lyric-line"></div>
+        <div id="line-2" class="lyric-line active">...</div>
+        <div id="line-3" class="lyric-line"></div>
+    </div>
+
+    <div class="fixed-bg"></div>
+    <div class="ambient-glow"></div>
+
+    <div id="main-content">
+        <div class="section">
+            <div class="glass-card">
+                <h1 class="script-title">To My Queen...</h1>
+                <div id="timer">00d : 00h : 00m : 00s</div>
+                <p style="font-size:0.8rem; color:var(--soul-blue); opacity:0.8;">swipe up slowly...</p>
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="glass-card">
+                <p class="body-text">
+                    my dearest <span class="highlight">Mrs M</span> 🥺❤️💍<br><br>
+                    from the moment I noticed you, I had no idea I was looking at the woman who would change my life forever. what started as simple msgs between two people who had chemistry became the safest place my heart has ever known🥺🫶🏼
+                </p>
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="glass-card">
+                <p class="body-text">
+                    since the day we made it official on <span class="highlight">3 November 2024</span>, you have been more than just my girlfriend, you became my peace, my best friend, my home and the love I once prayed for.♡<br><br>
+                    we have crossed distance, faced ups and downs, and created memories that still replay in my mind like my favorite movie.
+                </p>
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="glass-card">
+                <p class="body-text">
+                    every single second with you is a chapter I would relive an <span class="highlight">infinity</span> times😭❤️🦋<br><br>
+                    you have seen me at my strongest and at my most vulnerable. your patience, your sacrifices and the way you continue to choose me remind me every day how blessed I am to call you mine🥺❤️😭
+                </p>
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="glass-card">
+                <p class="body-text">
+                    on this Valentine's day I celebrate you. The woman who walked into my life and made it brighter and more meaningful 🌻<br><br>
+                    I promise to keep choosing you, to keep growing with you and to keep building the beautiful story that is only just beginning.
+                </p>
+                <h2 class="script-title" style="font-size:2.5rem; margin-top:20px;">Happy Valentine's Day!</h2>
+                <p style="font-size:0.75rem; letter-spacing:2px; font-weight:700; margin-top:10px;">MR & MRS MUHARIWA</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- ⚙️ TIMING CONFIGURATION ⚙️ ---
+        
+        // SYNC_DELAY: Positive number makes lyrics appear LATER. Negative makes them appear SOONER.
+        // The song "Die For You (Remix)" starts vocals around 8.5s - 9.0s.
+        // I have set the timestamps to 0, so simply adjust this number to match your file.
+        // If lyrics are too early, increase this to 0.5 or 1.0
+        const SYNC_DELAY = 0.2; 
+
+        // TIMESTAMPS: Based on "Die For You - Remix" Official Audio
+        const lyricsData = [
+            { t: 0.0, text: "🎶 (music playing) 🎶" },
+            { t: 8.8, text: "I'm findin' ways to articulate the feeling I'm goin' through" },
+            { t: 13.8, text: "I just can't say I don't love you 'cause I love you, yeah" },
+            { t: 18.5, text: "It's hard for me to communicate the thoughts that I hold" },
+            { t: 23.5, text: "But tonight, I'm gon' let you know" },
+            { t: 28.0, text: "Let me tell the truth" },
+            { t: 30.0, text: "Baby, let me tell the truth, yeah" },
+            
+            // Pre-Chorus
+            { t: 33.0, text: "You know what I'm thinkin', see it in your eyes" },
+            { t: 37.8, text: "You hate that you want me, hate it when you cry" },
+            { t: 42.5, text: "You're scared to be lonely, 'specially in the night" },
+            { t: 47.0, text: "I'm scared that I'll miss you, happens every time" },
+            { t: 51.5, text: "I don't want this feelin', I can't afford love" },
+            { t: 53.5, text: "I try to find a reason to pull us apart" },
+            { t: 56.0, text: "It ain't workin' 'cause you're perfect" },
+            { t: 58.5, text: "And I know that you're worth it" },
+            { t: 60.5, text: "I can't walk away, oh!" },
+
+            // Chorus
+            { t: 62.5, text: "Even though we're goin' through it" },
+            { t: 65.0, text: "And it makes you feel alone" },
+            { t: 67.5, text: "Just know that I would die for you" },
+            { t: 71.0, text: "Baby, I would die for you, yeah" },
+            { t: 73.0, text: "The distance and the time between us" },
+            { t: 75.5, text: "It'll never change my mind 'cause" },
+            { t: 78.0, text: "Baby, I would die for you" },
+            { t: 81.5, text: "Baby, I would die for you, yeah" },
+
+            // Verse 2 (The Weeknd cont.)
+            { t: 83.0, text: "I'm findin' ways to manipulate the feelin' you're goin' through" },
+            { t: 88.0, text: "But baby girl, I'm not blamin' you" },
+            { t: 90.0, text: "Just don't blame me too, yeah" },
+            { t: 92.5, text: "'Cause I can't take this pain forever" },
+            { t: 95.0, text: "And you won't find no one that's better" },
+            { t: 97.5, text: "'Cause I'm right for you, babe" },
+            { t: 100.0, text: "I think I'm right for you, babe" },
+
+            // Pre-Chorus 2
+            { t: 102.5, text: "You know what I'm thinkin', see it in your eyes" },
+            { t: 107.5, text: "You hate that you want me, hate it when you cry" },
+            { t: 112.5, text: "It ain't workin' 'cause you're perfect" },
+            { t: 115.0, text: "And I know that you're worth it" },
+            { t: 117.0, text: "I can't walk away, oh!" },
+
+            // Chorus 2
+            { t: 119.5, text: "Even though we're goin' through it" },
+            { t: 122.0, text: "And it makes you feel alone" },
+            { t: 124.5, text: "Just know that I would die for you" },
+            { t: 128.0, text: "Baby, I would die for you, yeah" },
+            { t: 130.0, text: "The distance and the time between us" },
+            { t: 132.5, text: "It'll never change my mind 'cause" },
+            { t: 135.0, text: "Baby, I would die for you" },
+            { t: 138.5, text: "Baby, I would die for you, yeah" },
+
+            // Ariana Grande Verse
+            { t: 139.0, text: "(Ariana) I'm finding ways to stay concentrated on what I gotta do" },
+            { t: 144.0, text: "But, baby boy, it's so hard 'round you" },
+            { t: 146.5, text: "And yes, I'm blamin' you" },
+            { t: 149.0, text: "And you know I can't fake it, now or never" },
+            { t: 151.5, text: "And you insinuatin' that you think we might be better" },
+            { t: 154.0, text: "Better by me and you" },
+            { t: 156.5, text: "Yeah, I know you do" },
+            { t: 159.0, text: "You know what I'm thinkin', see it in your eyes" },
+            { t: 164.0, text: "You hate that you want me, hate it when you cry" },
+            { t: 169.0, text: "It ain't workin' 'cause you're perfect" },
+            { t: 171.5, text: "And I know that you're worth it" },
+            { t: 173.5, text: "I can't walk away, oh!" },
+
+            // Final Chorus
+            { t: 176.0, text: "Even though we're goin' through it" },
+            { t: 178.5, text: "And it makes you feel alone" },
+            { t: 181.0, text: "Just know that I would die for you" },
+            { t: 184.5, text: "Baby, I would die for you, yeah" },
+            { t: 186.5, text: "The distance and the time between us" },
+            { t: 189.0, text: "It'll never change my mind 'cause" },
+            { t: 191.5, text: "Baby, I would die for you" },
+            { t: 195.0, text: "Baby, I would die for you, yeah" },
+            { t: 200.0, text: "I would die for you..." },
+            { t: 205.0, text: "Happy Valentine's Day My Love ❤️" }
+        ];
+
+        const audio = document.getElementById('audio-player');
+        const l1 = document.getElementById('line-1');
+        const l2 = document.getElementById('line-2');
+        const l3 = document.getElementById('line-3');
+
+        function startExperience() {
+            document.getElementById('unlock-screen').style.opacity = '0';
+            setTimeout(() => { document.getElementById('unlock-screen').style.display = 'none'; }, 800);
+            
+            document.getElementById('main-content').style.display = 'block';
+            startTimer();
+            initScrollObserver();
+            
+            audio.play().then(() => {
+                requestAnimationFrame(syncLyrics);
+            }).catch(e => {
+                console.log("Audio play failed, user interaction required.");
+            });
+        }
+
+        function syncLyrics() {
+            const time = audio.currentTime - SYNC_DELAY;
+            
+            // Find current line
+            const idx = lyricsData.findIndex((line, i) => {
+                const nextLine = lyricsData[i + 1];
+                return time >= line.t && (!nextLine || time < nextLine.t);
+            });
+
+            if (idx !== -1) {
+                const currentText = lyricsData[idx].text;
+                if (l2.innerText !== currentText) {
+                    l1.innerText = idx > 0 ? lyricsData[idx - 1].text : "";
+                    l2.innerText = currentText;
+                    l3.innerText = idx < lyricsData.length - 1 ? lyricsData[idx + 1].text : "";
+                }
+            } else if (time < lyricsData[0].t) {
+                l2.innerText = "...";
+            }
+
+            requestAnimationFrame(syncLyrics);
+        }
+
+        function initScrollObserver() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.15 });
+
+            document.querySelectorAll('.section').forEach(section => {
+                observer.observe(section);
+            });
+        }
+
+        function startTimer() {
+            const startDate = new Date("November 3, 2024 00:00:00").getTime();
+            setInterval(() => {
+                const now = new Date().getTime();
+                const diff = now - startDate;
+
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+                document.getElementById('timer').innerText = 
+                    `${days}d : ${hours}h : ${minutes}m : ${seconds}s`;
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
